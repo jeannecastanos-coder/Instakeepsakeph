@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+
+<title>INSTAKEEPSAKE PHOTOBOOTH</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+
+<style>
+
+:root{
+  --linen:#F0F9F8;
+  --cream:#FFFDF9;
+  --white:#FFFFFF;
+  --beige:#D3C3B4;
+  --beige-dark:#A89585;
+  --brown:#4A4238;
+  --muted:#8C827A;
+  --soft:#EAE4DE;
+  --shadow:0 10px 30px rgba(74,66,56,.08);
+}
+
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  -webkit-tap-highlight-color:transparent;
+}
+
+html,
+body{
+  width:100%;
+  min-height:100%;
+}
+
+body{
+  background:var(--linen);
+  color:var(--brown);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  padding:14px;
+}
+
+button{
+  font-family:inherit;
+}
+
+.app{
+  width:100%;
+  max-width:520px;
+  margin:auto;
+  background:var(--linen);
+}
+
+header{
+  text-align:center;
+  padding:10px 0 14px;
+}
+
+.logo{
+  font-family:'Playfair Display',serif;
+  font-size:29px;
+  letter-spacing:2px;
+  font-weight:600;
+}
+
+.subtitle{
+  font-size:9px;
+  letter-spacing:4px;
+  color:var(--muted);
+  margin-top:2px;
+}
+
+.status{
+  display:flex;
+  justify-content:center;
+  gap:7px;
+  margin-bottom:15px;
+}
+
+.status span{
+  padding:6px 13px;
+  border-radius:30px;
+  background:rgba(255,255,255,.7);
+  color:var(--muted);
+  font-size:10px;
+}
+
+.status .active{
+  background:var(--beige);
+  color:white;
+}
+
+.panel{
+  display:none;
+}
+
+.panel.active{
+  display:block;
+}
+
+.camera-card{
+  background:var(--white);
+  padding:11px;
+  border-radius:24px;
+  box-shadow:var(--shadow);
+}
+
+.camera{
+  position:relative;
+  width:100%;
+  aspect-ratio:4/5;
+  overflow:hidden;
+  border-radius:18px;
+  background:#DDD8D1;
+}
+
+video{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transform:scaleX(-1);
+}
+
+.camera-overlay{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+
+.template-frame{
+  position:absolute;
+  inset:0;
+  border:0 solid transparent;
+}
+
+.template-frame.wedding{
+  border:10px solid rgba(255,255,255,.75);
+}
+
+.template-frame.birthday{
+  border:10px solid rgba(255,224,235,.65);
+}
+
+.template-frame.minimal{
+  border:7px solid rgba(255,255,255,.8);
+}
+
+.countdown{
+  position:absolute;
+  inset:0;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  background:rgba(0,0,0,.12);
+  color:white;
+  font-size:110px;
+  font-weight:700;
+  text-shadow:0 4px 20px rgba(0,0,0,.25);
+}
+
+.countdown.show{
+  display:flex;
+}
+
+.flash{
+  position:absolute;
+  inset:0;
+  background:white;
+  opacity:0;
+  pointer-events:none;
+}
+
+.flash.active{
+  animation:flash .25s ease;
+}
+
+@keyframes flash{
+  0%{opacity:1}
+  100%{opacity:0}
+}
+
+.stickers{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+
+.sticker{
+  position:absolute;
+  font-size:42px;
+  pointer-events:auto;
+  touch-action:none;
+  user-select:none;
+}
+
+.controls{
+  margin-top:15px;
+}
+
+.tabs{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin-bottom:10px;
+}
+
+.tab{
+  border:0;
+  background:transparent;
+  padding:7px 13px;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:1px;
+}
+
+.tab.active{
+  color:var(--brown);
+  border-bottom:2px solid var(--beige);
+}
+
+.content{
+  display:none;
+}
+
+.content.active{
+  display:block;
+}
+
+.filters{
+  display:flex;
+  gap:10px;
+  overflow-x:auto;
+  padding:5px 1px 10px;
+  scrollbar-width:none;
+}
+
+.filters::-webkit-scrollbar{
+  display:none;
+}
+
+.filter{
+  flex:none;
+  text-align:center;
+}
+
+.filter button{
+  width:58px;
+  height:58px;
+  border-radius:50%;
+  border:2px solid transparent;
+  background:#DDD;
+  cursor:pointer;
+}
+
+.filter.selected button{
+  border-color:var(--beige);
+}
+
+.filter small{
+  display:block;
+  margin-top:5px;
+  color:var(--muted);
+  font-size:9px;
+}
+
+.filter-original{
+  filter:none;
+}
+
+.filter-fresh{
+  filter:brightness(1.08) contrast(.95) saturate(1.1);
+}
+
+.filter-creamy{
+  filter:brightness(1.06) contrast(.9) sepia(.16);
+}
+
+.filter-rosy{
+  filter:brightness(1.05) saturate(1.2) hue-rotate(335deg);
+}
+
+.filter-film{
+  filter:contrast(1.15) brightness(.95) saturate(.82);
+}
+
+.filter-warm{
+  filter:sepia(.3) brightness(1.02);
+}
+
+.filter-bw{
+  filter:grayscale(1) contrast(1.1);
+}
+
+.sticker-grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:8px;
+}
+
+.sticker-choice{
+  height:48px;
+  border:0;
+  border-radius:13px;
+  background:white;
+  font-size:24px;
+  box-shadow:0 3px 8px rgba(0,0,0,.04);
+}
+
+.templates{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+}
+
+.template-btn{
+  border:2px solid transparent;
+  background:white;
+  border-radius:13px;
+  padding:10px 4px;
+  color:var(--brown);
+  font-size:9px;
+}
+
+.template-btn.selected{
+  border-color:var(--beige);
+}
+
+.template-icon{
+  font-size:20px;
+  margin-bottom:5px;
+}
+
+.actions{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin-top:15px;
+}
+
+.action{
+  border:0;
+  border-radius:25px;
+  padding:10px 15px;
+  background:white;
+  color:var(--brown);
+  font-size:10px;
+  font-weight:600;
+  box-shadow:0 3px 8px rgba(0,0,0,.05);
+}
+
+.capture{
+  width:66px;
+  height:66px;
+  border-radius:50%;
+  border:5px solid white;
+  background:var(--beige);
+  color:white;
+  font-size:25px;
+  box-shadow:0 5px 15px rgba(0,0,0,.12);
+}
+
+.capture:active{
+  transform:scale(.94);
+}
+
+.layout-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-bottom:15px;
+}
+
+.layout{
+  border:2px solid transparent;
+  background:white;
+  border-radius:17px;
+  padding:12px;
+  text-align:center;
+  box-shadow:var(--shadow);
+}
+
+.layout.selected{
+  border-color:var(--beige);
+}
+
+.layout-preview{
+  background:var(--soft);
+  border-radius:9px;
+  height:100px;
+  margin-bottom:8px;
+  padding:7px;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+
+.layout-preview div{
+  flex:1;
+  background:#D0C9C2;
+  border-radius:3px;
+}
+
+.layout-title{
+  font-size:10px;
+  font-weight:700;
+}
+
+.layout-sub{
+  color:var(--muted);
+  font-size:8px;
+  margin-top:3px;
+}
+
+.result{
+  background:white;
+  border-radius:20px;
+  padding:15px;
+  box-shadow:var(--shadow);
+  text-align:center;
+}
+
+.single-preview{
+  width:100%;
+  max-width:300px;
+  margin:auto;
+  border-radius:8px;
+  overflow:hidden;
+}
+
+.single-preview img{
+  display:block;
+  width:100%;
+}
+
+.strip{
+  width:180px;
+  margin:auto;
+  padding:12px;
+  background:white;
+  box-shadow:0 4px 18px rgba(0,0,0,.1);
+}
+
+.strip img{
+  width:100%;
+  display:block;
+  margin-bottom:5px;
+}
+
+.strip-name{
+  font-family:'Playfair Display',serif;
+  font-size:10px;
+  letter-spacing:1px;
+  margin-top:8px;
+}
+
+.result-actions{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:15px;
+}
+
+.primary{
+  background:var(--beige);
+  color:white;
+}
+
+.secondary{
+  background:white;
+}
+
+.qr{
+  margin:15px auto 0;
+  width:110px;
+  height:110px;
+  display:none;
+}
+
+.qr canvas{
+  width:100%;
+  height:100%;
+}
+
+.message{
+  text-align:center;
+  color:var(--muted);
+  font-size:10px;
+  margin-top:9px;
+}
+
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(45,40,35,.45);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  z-index:100;
+}
+
+.modal.show{
+  display:flex;
+}
+
+.modal-box{
+  background:var(--cream);
+  width:100%;
+  max-width:350px;
+  border-radius:24px;
+  padding:22px;
+  text-align:center;
+}
+
+.modal-box h2{
+  font-family:'Playfair Display',serif;
+  margin-bottom:8px;
+}
+
+.modal-box p{
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+}
+
+.modal-buttons{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  margin-top:18px;
+}
+
+.hidden{
+  display:none!important;
+}
+
+@media(min-width:700px){
+  body{
+    padding:30px;
+  }
+}
+
+@media print{
+
+  body{
+    background:white;
+    padding:0;
+  }
+
+  .app>*:not(#resultPanel){
+    display:none!important;
+  }
+
+  #resultPanel{
+    display:block!important;
+  }
+
+  .result-actions,
+  .message,
+  header{
+    display:none!important;
+  }
+
+  .result{
+    box-shadow:none;
+    padding:0;
+  }
+
+  .strip{
+    box-shadow:none;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+  <div class="logo">instakeepsake</div>
+  <div class="subtitle">PHOTOBOOTH</div>
+</header>
+
+<div class="status">
+  <span id="stepCapture" class="active">01 CAPTURE</span>
+  <span id="stepResult">02 RESULT</span>
+</div>
+
+<!-- CAPTURE -->
+
+<section id="capturePanel" class="panel active">
+
+  <div class="camera-card">
+
+    <div class="camera" id="camera">
+
+      <video id="video" autoplay playsinline></video>
+
+      <div class="camera-overlay">
+        <div id="templateFrame" class="template-frame"></div>
+        <div id="stickers" class="stickers"></div>
+
+        <div id="countdown" class="countdown"></div>
+        <div id="flash" class="flash"></div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="controls">
+
+    <div class="tabs">
+
+      <button class="tab active" onclick="showTab('filters',this)">
+        FILTER
+      </button>
+
+      <button class="tab" onclick="showTab('stickersTab',this)">
+        STICKERS
+      </button>
+
+      <button class="tab" onclick="showTab('templates',this)">
+        TEMPLATE
+      </button>
+
+    </div>
+
+    <!-- FILTERS -->
+
+    <div id="filters" class="content active">
+
+      <div class="filters">
+
+        <div class="filter selected">
+          <button class="filter-original"
+                  onclick="applyFilter('filter-original',this)">
+          </button>
+          <small>Original</small>
+        </div>
+
+        <div class="filter">
+          <button class="filter-fresh"
+                  onclick="applyFilter('filter-fresh',this)">
+          </button>
+          <small>Fresh</small>
+        </div>
+
+        <div class="filter">
+          <button class="filter-creamy"
+                  onclick="applyFilter('filter-creamy',this)">
+          </button>
+          <small>Creamy</small>
+        </div>
+
+        <div class="filter">
+          <button class="filter-rosy"
+                  onclick="applyFilter('filter-rosy',this)">
+          </button>
+          <small>Rosy</small>
+        </div>
+
+        <div class="filter">
+          <button class="filter-film"
+                  onclick="applyFilter('filter-film',this)">
+          </button>
+          <small>Film</small>
+        </div>
+
+        <div class="filter">
+          <button class="filter-warm"
+                  onclick="applyFilter('filter-warm',this)">
+          </button>
+          <small>Warm</small>
+        </div>
+
+        <div class="filter">
+          <button class="filter-bw"
+                  onclick="applyFilter('filter-bw',this)">
+          </button>
+          <small>B&W</small>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- STICKERS -->
+
+    <div id="stickersTab" class="content">
+
+      <div class="sticker-grid">
+
+        <button class="sticker-choice" onclick="addSticker('🌸')">🌸</button>
+        <button class="sticker-choice" onclick="addSticker('✨')">✨</button>
+        <button class="sticker-choice" onclick="addSticker('💖')">💖</button>
+        <button class="sticker-choice" onclick="addSticker('🎀')">🎀</button>
+        <button class="sticker-choice" onclick="addSticker('🧸')">🧸</button>
+        <button class="sticker-choice" onclick="addSticker('🌷')">🌷</button>
+        <button class="sticker-choice" onclick="addSticker('⭐')">⭐</button>
+        <button class="sticker-choice" onclick="addSticker('☁️')">☁️</button>
+        <button class="sticker-choice" onclick="addSticker('🤍')">🤍</button>
+        <button class="sticker-choice" onclick="addSticker('🍒')">🍒</button>
+
+      </div>
+
+    </div>
+
+    <!-- TEMPLATES -->
+
+    <div id="templates" class="content">
+
+      <div class="templates">
+
+        <button class="template-btn selected"
+                onclick="setTemplate('classic',this)">
+          <div class="template-icon">🤍</div>
+          Classic
+        </button>
+
+        <button class="template-btn"
+                onclick="setTemplate('birthday',this)">
+          <div class="template-icon">🎂</div>
+          Birthday
+        </button>
+
+        <button class="template-btn"
+                onclick="setTemplate('wedding',this)">
+          <div class="template-icon">💍</div>
+          Wedding
+        </button>
+
+        <button class="template-btn"
+                onclick="setTemplate('minimal',this)">
+          <div class="template-icon">✦</div>
+          Minimal
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="actions">
+
+    <button class="action"
+            onclick="clearStickers()">
+      CLEAR
+    </button>
+
+    <button class="capture"
+            onclick="startCapture()">
+      📸
+    </button>
+
+    <button class="action"
+            onclick="openLayout()">
+      NEXT →
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- RESULT -->
+
+<section id="resultPanel" class="panel">
+
+  <div class="layout-grid">
+
+    <button id="singleLayout"
+            class="layout selected"
+            onclick="selectLayout('single')">
+
+      <div class="layout-preview">
+        <div></div>
+      </div>
+
+      <div class="layout-title">
+        1 SINGLE PHOTO
+      </div>
+
+      <div class="layout-sub">
+        4 × 5
+      </div>
+
+    </button>
+
+
+    <button id="stripLayout"
+            class="layout"
+            onclick="selectLayout('strip')">
+
+      <div class="layout-preview">
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+
+      <div class="layout-title">
+        3 PHOTO STRIP
+      </div>
+
+      <div class="layout-sub">
+        2 × 6
+      </div>
+
+    </button>
+
+  </div>
+
+
+  <div class="result">
+
+    <div id="resultContent"></div>
+
+    <div id="qr" class="qr">
+      <canvas id="qrCanvas"></canvas>
+    </div>
+
+    <div class="message" id="qrMessage"></div>
+
+    <div class="result-actions">
+
+      <button class="action secondary"
+              onclick="retake()">
+        ✏️ RETAKE
+      </button>
+
+      <button class="action primary"
+              onclick="downloadPhoto()">
+        ↓ SAVE PHOTO
+      </button>
+
+      <button class="action primary"
+              onclick="printPhoto()">
+        🖨 PRINT
+      </button>
+
+      <button class="action secondary"
+              onclick="sharePhoto()">
+        ↗ SHARE
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+</div>
+
+
+<div id="modal" class="modal">
+
+  <div class="modal-box">
+
+    <h2>Ready? 🤍</h2>
+
+    <p>
+      Your camera needs permission before INSTAKEEPSAKE
+      can take your photo.
+    </p>
+
+    <div class="modal-buttons">
+
+      <button class="action secondary"
+              onclick="closeModal()">
+        CANCEL
+      </button>
+
+      <button class="action primary"
+              onclick="requestCamera()">
+        ALLOW CAMERA
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<canvas id="canvas" class="hidden"></canvas>
+
+
+<script>
+
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const camera = document.getElementById("camera");
+const stickersLayer = document.getElementById("stickers");
+
+let stream = null;
+let currentFilter = "filter-original";
+let currentTemplate = "classic";
+let selectedLayout = "single";
+let capturedPhotos = [];
+
+
+// ================================
+// CAMERA
+// ================================
+
+async function requestCamera(){
+
+  closeModal();
+
+  try{
+
+    stream = await navigator.mediaDevices.getUserMedia({
+
+      video:{
+        facingMode:"user",
+        width:{ideal:1280},
+        height:{ideal:1600}
+      },
+
+      audio:false
+
+    });
+
+    video.srcObject = stream;
+
+  }catch(error){
+
+    alert(
+      "Camera access was blocked. Please allow Camera access in Safari."
+    );
+
+  }
+
+}
+
+function init(){
+
+  if(
+    navigator.mediaDevices &&
+    navigator.mediaDevices.getUserMedia
+  ){
+
+    requestCamera();
+
+  }else{
+
+    alert("This browser does not support camera access.");
+
+  }
+
+}
+
+window.addEventListener("load",init);
+
+
+// ================================
+// TABS
+// ================================
+
+function showTab(id,button){
+
+  document.querySelectorAll(".tab")
+    .forEach(x=>x.classList.remove("active"));
+
+  document.querySelectorAll(".content")
+    .forEach(x=>x.classList.remove("active"));
+
+  button.classList.add("active");
+
+  document.getElementById(id)
+    .classList.add("active");
+
+}
+
+
+// ================================
+// FILTER
+// ================================
+
+function applyFilter(filter,button){
+
+  currentFilter = filter;
+
+  video.className = filter;
+
+  document.querySelectorAll(".filter")
+    .forEach(x=>x.classList.remove("selected"));
+
+  button.parentElement.classList.add("selected");
+
+}
+
+
+// ================================
+// TEMPLATE
+// ================================
+
+function setTemplate(template,button){
+
+  currentTemplate = template;
+
+  document.querySelectorAll(".template-btn")
+    .forEach(x=>x.classList.remove("selected"));
+
+  button.classList.add("selected");
+
+  const frame =
+    document.getElementById("templateFrame");
+
+  frame.className =
+    "template-frame " +
+    (template==="classic" ? "" : template);
+
+}
+
+
+// ================================
+// STICKERS
+// ================================
+
+function addSticker(emoji){
+
+  const sticker =
+    document.createElement("div");
+
+  sticker.className = "sticker";
+
+  sticker.innerText = emoji;
+
+  sticker.style.left =
+    (25 + Math.random()*45) + "%";
+
+  sticker.style.top =
+    (20 + Math.random()*50) + "%";
+
+  makeMovable(sticker);
+
+  stickersLayer.appendChild(sticker);
+
+}
+
+
+function clearStickers(){
+
+  stickersLayer.innerHTML = "";
+
+}
+
+
+function makeMovable(element){
+
+  let startX = 0;
+  let startY = 0;
+  let originalX = 0;
+  let originalY = 0;
+
+  element.addEventListener(
+    "pointerdown",
+    function(e){
+
+      e.preventDefault();
+
+      element.setPointerCapture(e.pointerId);
+
+      startX = e.clientX;
+      startY = e.clientY;
+
+      originalX =
+        parseFloat(element.style.left) || 0;
+
+      originalY =
+        parseFloat(element.style.top) || 0;
+
+    }
+  );
+
+  element.addEventListener(
+    "pointermove",
+    function(e){
+
+      if(!element.hasPointerCapture(e.pointerId))
+        return;
+
+      const rect =
+        camera.getBoundingClientRect();
+
+      const dx =
+        ((e.clientX-startX)/rect.width)*100;
+
+      const dy =
+        ((e.clientY-startY)/rect.height)*100;
+
+      element.style.left =
+        (originalX+dx)+"%";
+
+      element.style.top =
+        (originalY+dy)+"%";
+
+    }
+  );
+
+}
+
+
+// ================================
+// COUNTDOWN
+// ================================
+
+function countdown(seconds){
+
+  return new Promise(resolve=>{
+
+    const box =
+      document.getElementById("countdown");
+
+    let number = seconds;
+
+    box.innerText = number;
+
+    box.classList.add("show");
+
+    const interval =
+      setInterval(()=>{
+
+        number--;
+
+        if(number<=0){
+
+          clearInterval(interval);
+
+          box.classList.remove("show");
+
+          resolve();
+
+        }else{
+
+          box.innerText = number;
+
+          try{
+
+            const audio =
+              new Audio(
+                "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA="
+              );
+
+            audio.play().catch(()=>{});
+
+          }catch(e){}
+
+        }
+
+      },1000);
+
+  });
+
+}
+
+
+// ================================
+// CAPTURE
+// ================================
+
+async function startCapture(){
+
+  if(!video.srcObject){
+
+    document.getElementById("modal")
+      .classList.add("show");
+
+    return;
+
+  }
+
+  capturedPhotos = [];
+
+  if(selectedLayout==="strip"){
+
+    for(let i=0;i<3;i++){
+
+      await countdown(3);
+
+      captureFrame();
+
+      await new Promise(
+        resolve=>setTimeout(resolve,700)
+      );
+
+    }
+
+    openResult();
+
+  }else{
+
+    await countdown(3);
+
+    captureFrame();
+
+    openResult();
+
+  }
+
+}
+
+
+function captureFrame(){
+
+  const width =
+    video.videoWidth || 1280;
+
+  const height =
+    video.videoHeight || 1600;
+
+  canvas.width = width;
+  canvas.height = height;
+
+  const ctx =
+    canvas.getContext("2d");
+
+  ctx.save();
+
+  ctx.translate(width,0);
+  ctx.scale(-1,1);
+
+  ctx.filter =
+    getComputedStyle(video).filter;
+
+  ctx.drawImage(
+    video,
+    0,
+    0,
+    width,
+    height
+  );
+
+  ctx.restore();
+
+  ctx.filter="none";
+
+  drawTemplate(ctx,width,height);
+
+  drawStickers(
+    ctx,
+    width,
+    height
+  );
+
+  const image =
+    canvas.toDataURL(
+      "image/jpeg",
+      .92
+    );
+
+  capturedPhotos.push(image);
+
+  const flash =
+    document.getElementById("flash");
+
+  flash.classList.remove("active");
+
+  void flash.offsetWidth;
+
+  flash.classList.add("active");
+
+}
+
+
+// ================================
+// TEMPLATE ON PHOTO
+// ================================
+
+function drawTemplate(ctx,w,h){
+
+  if(currentTemplate==="classic")
+    return;
+
+  ctx.save();
+
+  if(currentTemplate==="wedding"){
+
+    ctx.strokeStyle =
+      "rgba(255,255,255,.85)";
+
+    ctx.lineWidth =
+      Math.max(18,w*.025);
+
+    ctx.strokeRect(
+      12,
+      12,
+      w-24,
+      h-24
+    );
+
+  }
+
+  if(currentTemplate==="birthday"){
+
+    ctx.strokeStyle =
+      "rgba(255,190,210,.75)";
+
+    ctx.lineWidth =
+      Math.max(18,w*.025);
+
+    ctx.strokeRect(
+      12,
+      12,
+      w-24,
+      h-24
+    );
+
+  }
+
+  if(currentTemplate==="minimal"){
+
+    ctx.strokeStyle =
+      "rgba(255,255,255,.9)";
+
+    ctx.lineWidth =
+      Math.max(12,w*.018);
+
+    ctx.strokeRect(
+      12,
+      12,
+      w-24,
+      h-24
+    );
+
+  }
+
+  ctx.restore();
+
+}
+
+
+// ================================
+// STICKERS ON PHOTO
+// ================================
+
+function drawStickers(ctx,w,h){
+
+  const cameraRect =
+    camera.getBoundingClientRect();
+
+  const stickerElements =
+    stickersLayer.querySelectorAll(".sticker");
+
+  stickerElements.forEach(sticker=>{
+
+    const rect =
+      sticker.getBoundingClientRect();
+
+    const x =
+      ((rect.left-cameraRect.left)
+      /cameraRect.width)*w;
+
+    const y =
+      ((rect.top-cameraRect.top)
+      /cameraRect.height)*h;
+
+    const size =
+      parseFloat(
+        getComputedStyle(sticker).fontSize
+      )
+      *
+      (w/cameraRect.width);
+
+    ctx.font =
+      size+"px sans-serif";
+
+    ctx.fillText(
+      sticker.innerText,
+      x,
+      y+size
+    );
+
+  });
+
+}
+
+
+// ================================
+// RESULT
+// ================================
+
+function openLayout(){
+
+  if(capturedPhotos.length===0){
+
+    alert("Take a photo first 🤍");
+
+    return;
+
+  }
+
+  openResult();
+
+}
+
+
+function openResult(){
+
+  document.getElementById("capturePanel")
+    .classList.remove("active");
+
+  document.getElementById("resultPanel")
+    .classList.add("active");
+
+  document.getElementById("stepCapture")
+    .classList.remove("active");
+
+  document.getElementById("stepResult")
+    .classList.add("active");
+
+  renderResult();
+
+}
+
+
+function renderResult(){
+
+  const result =
+    document.getElementById("resultContent");
+
+  result.innerHTML="";
+
+  if(selectedLayout==="single"){
+
+    const img =
+      document.createElement("img");
+
+    img.src =
+      capturedPhotos[0];
+
+    img.className =
+      "single-preview";
+
+    result.appendChild(img);
+
+  }else{
+
+    const strip =
+      document.createElement("div");
+
+    strip.className="strip";
+
+    capturedPhotos
+      .slice(0,3)
+      .forEach(photo=>{
+
+        const img =
+          document.createElement("img");
+
+        img.src=photo;
+
+        strip.appendChild(img);
+
+      });
+
+    const name =
+      document.createElement("div");
+
+    name.className="strip-name";
+
+    name.innerText =
+      "instakeepsake";
+
+    strip.appendChild(name);
+
+    result.appendChild(strip);
+
+  }
+
+  createShareQR();
+
+}
+
+
+// ================================
+// LAYOUT
+// ================================
+
+function selectLayout(layout){
+
+  selectedLayout = layout;
+
+  document.getElementById("singleLayout")
+    .classList.toggle(
+      "selected",
+      layout==="single"
+    );
+
+  document.getElementById("stripLayout")
+    .classList.toggle(
+      "selected",
+      layout==="strip"
+    );
+
+}
+
+
+function openResultWithLayout(layout){
+
+  selectedLayout=layout;
+
+  openResult();
+
+}
+
+
+// ================================
+// DOWNLOAD
+// ================================
+
+function downloadPhoto(){
+
+  if(!capturedPhotos.length)
+    return;
+
+  const link =
+    document.createElement("a");
+
+  link.href =
+    capturedPhotos[0];
+
+  link.download =
+    "instakeepsake-photo.jpg";
+
+  document.body.appendChild(link);
+
+  link.click();
+
+  link.remove();
+
+}
+
+
+// ================================
+// SHARE
+// ================================
+
+async function sharePhoto(){
+
+  if(!capturedPhotos.length)
+    return;
+
+  const response =
+    await fetch(
+      capturedPhotos[0]
+    );
+
+  const blob =
+    await response.blob();
+
+  const file =
+    new File(
+      [blob],
+      "instakeepsake.jpg",
+      {type:"image/jpeg"}
+    );
+
+  if(
+    navigator.canShare &&
+    navigator.canShare({files:[file]})
+  ){
+
+    try{
+
+      await navigator.share({
+        files:[file],
+        title:"INSTAKEEPSAKE",
+        text:"My INSTAKEEPSAKE photo 🤍"
+      });
+
+      return;
+
+    }catch(e){}
+
+  }
+
+  alert(
+    "Sharing is not available here. Use SAVE PHOTO instead."
+  );
+
+}
+
+
+// ================================
+// QR
+// ================================
+
+function createShareQR(){
+
+  const qr =
+    document.getElementById("qr");
+
+  const message =
+    document.getElementById("qrMessage");
+
+  qr.style.display="block";
+
+  /*
+    IMPORTANT:
+
+    This currently creates a QR for the current
+    hosted app URL.
+
+    A REAL photo-sharing QR should use a backend
+    or cloud storage URL containing the uploaded photo.
+  */
+
+  try{
+
+    new QRious({
+
+      element:
+        document.getElementById("qrCanvas"),
+
+      value:
+        window.location.href,
+
+      size:300,
+
+      level:"M"
+
+    });
+
+    message.innerText =
+      "SCAN TO OPEN INSTAKEEPSAKE";
+
+  }catch(e){
+
+    qr.style.display="none";
+
+  }
+
+}
+
+
+// ================================
+// PRINT
+// ================================
+
+function printPhoto(){
+
+  if(!capturedPhotos.length)
+    return;
+
+  window.print();
+
+}
+
+
+// ================================
+// RETAKE
+// ================================
+
+function retake(){
+
+  capturedPhotos=[];
+
+  document.getElementById("resultPanel")
+    .classList.remove("active");
+
+  document.getElementById("capturePanel")
+    .classList.add("active");
+
+  document.getElementById("stepResult")
+    .classList.remove("active");
+
+  document.getElementById("stepCapture")
+    .classList.add("active");
+
+}
+
+
+// ================================
+// MODAL
+// ================================
+
+function closeModal(){
+
+  document.getElementById("modal")
+    .classList.remove("show");
+
+}
+
+</script>
+
+</body>
+</html>
